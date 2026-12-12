@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hue colour studio</title>
+<meta name="description" content="Personal colour analysis that runs entirely on your device. Upload a face photo, tap your skin, hair and eyes, and get your seasonal palette with a reason for every colour.">
+<meta name="theme-color" content="#151314">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hue">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><div class="logo">Hue<b>.</b></div><div class="row"><button class="ghost install" id="install">Install app</button><span class="note">Works offline</span></div></div></header>
+
+<main>
+<section class="wrap hero">
+  <div class="stage" id="stage">
+    <canvas id="main" width="800" height="1000" aria-label="Your photo"></canvas>
+    <div id="marks"></div>
+    <label class="drop" id="drop" tabindex="0">
+      <div><strong>Drop a face photo here</strong><span>or tap to choose one or take a selfie.</span></div>
+      <input type="file" id="file" accept="image/*" hidden>
+    </label>
+  </div>
+  <div class="intro">
+    <h1>Find the colours your face was made for</h1>
+    <p id="lede">Upload one clear photo, then tap your cheek, your hair and one eye. Hue reads your undertone, depth and contrast, picks your season and explains every colour. Everything happens on this device.</p>
+    <p class="prompt hidden" id="prompt" aria-live="polite"></p>
+    <ul class="steps hidden" id="steps"></ul>
+    <div class="row hidden" id="shapeRow">
+      <label for="shape" class="note">Face shape</label>
+      <select id="shape"></select>
+    </div>
+    <div class="row">
+      <button id="go" disabled>Show my colours</button>
+      <button class="ghost hidden" id="skipWhite">Skip white point</button>
+      <button class="ghost hidden" id="zoomOut">Zoom out</button>
+      <button class="ghost hidden" id="change">New photo</button>
+    </div>
+    <div class="tips">
+      <div><b>Daylight</b>Face a window. Warm bulbs push results toward autumn.</div>
+      <div><b>Bare face</b>No filter, little makeup, hair visible.</div>
+      <div><b>White point</b>Tap a white wall or shirt so Hue can correct the light.</div>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <p class="note">Your photo never leaves this device and is not saved. Only your palette is remembered, if you choose to save it.</p>
+  </div>
+</section>
+
+<div id="results" class="hidden">
+<section class="band dark">
+  <div class="wrap season">
+    <div>
+      <span class="tag" id="family"></span>
+      <h2 id="seasonName"></h2>
+      <p class="mute" id="seasonSum" style="margin-top:16px;font-size:18px;max-width:52ch"></p>
+      <div class="strip" id="strip"></div>
+      <p class="demo" id="conf"></p>
+    </div>
+    <div>
+      <div class="traits" id="traits"></div>
+      <div class="warn hidden" id="lightWarn"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid2">
+    <div>
+      <h2>Your best colours</h2>
+      <p class="note" style="margin-top:8px">Tap a colour to drape it under your face and read why it works.</p>
+      <div class="sws" id="best"></div>
+      <h4>Neutrals to build on</h4>
+      <div class="sws" id="neutrals"></div>
+      <h4>Colours that work against you</h4>
+      <div class="sws avoid" id="avoid"></div>
+    </div>
+    <div class="side">
+      <div class="stage"><canvas id="drape" width="800" height="1000" aria-label="Photo draped in the selected colour"></canvas></div>
+      <div class="why" id="why"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Best against worst</h2>
+    <p class="note" style="margin-top:8px">The same face in your strongest colour and in one to avoid. Look at shadows under the eyes and how even the skin looks.</p>
+    <div class="compare">
+      <figure><canvas id="cmpA" width="600" height="750"></canvas><figcaption id="capA"></figcaption></figure>
+      <figure><canvas id="cmpB" width="600" height="750"></canvas><figcaption id="capB"></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap look">
+    <div>
+      <h2>Your look, in your colours</h2>
+      <p class="note" style="margin-top:8px">Pick up to three colours and an occasion. The first is the main piece, the second the accent, the third the base.</p>
+      <h4>Colours</h4>
+      <div class="picks" id="picks"></div>
+      <h4>Occasion</h4>
+      <div class="row" style="margin-top:8px">
+        <select id="occ" aria-label="Occasion"><option>Everyday casual</option><option>Office</option><option>Evening out</option><option>Wedding guest</option><option>Festive or traditional</option></select>
+        <select id="style" aria-label="Style"><option value="menswear">Menswear</option><option value="womenswear">Womenswear</option><option value="unisex">Unisex</option></select>
+      </div>
+      <p id="lookNote" style="margin-top:14px"></p>
+      <h4>Finishing touches</h4>
+      <ul class="extra" id="extras"></ul>
+    </div>
+    <div class="canvasbox" id="lookBox"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid2">
+    <div>
+      <h2>Wardrobe check</h2>
+      <p class="note" style="margin-top:8px">Photograph a shirt, dress or scarf, in a shop or your cupboard, then tap the fabric. Hue tells you if it suits you.</p>
+      <div class="row" style="margin-top:14px"><button class="ghost" id="wbtn">Choose a clothing photo</button><input type="file" id="wfile" accept="image/*" hidden></div>
+      <div class="wstage hidden" id="wstage"><canvas id="wcv" width="600" height="600" aria-label="Clothing photo: tap the fabric"></canvas></div>
+    </div>
+    <div id="wout"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Keep your palette</h2>
+    <p class="note" style="margin-top:8px">Save it on this device to see it next time, or download a palette card to keep on your phone for shopping.</p>
+    <div class="row" style="margin-top:16px">
+      <button id="save">Save on this device</button>
+      <button class="ghost" id="card">Download palette card</button>
+      <button class="ghost" id="copy">Copy colour list</button>
+      <button class="ghost" id="forget">Forget saved palette</button>
+    </div>
+    <p class="status" id="saveStatus" aria-live="polite" style="margin-top:10px"></p>
+  </div>
+</section>
+</div>
+</main>
+
+<footer><div class="wrap">Hue reads colour from one photo using colour science and seasonal rules. It's a strong first read, not a lab result: camera white balance and room light change how skin looks, so if the lighting is flagged, try again near a window.</div></footer>
+
+<script src="palettes.js"></script>
+<script src="engine.js"></script>
+<script src="outfit.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
